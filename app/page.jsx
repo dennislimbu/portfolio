@@ -1,9 +1,20 @@
-import Hero from "@/components/ui/Hero";
+import { Hero, About, Skills, Journey, FeaturedProjects, Contact } from '@/components/sections';
+import { getGitHubUser, getRepos, languageTotals } from '@/lib/github';
 
-export default function Home() {
+// Re-generate the page at most once an hour with fresh GitHub data.
+export const revalidate = 3600;
+
+export default async function Home() {
+  const [ghUser, repos] = await Promise.all([getGitHubUser(), getRepos()]);
+
   return (
-    <main>
+    <>
       <Hero />
-    </main>
+      <About ghUser={ghUser} repoCount={ghUser?.public_repos ?? repos.length} languages={languageTotals(repos)} />
+      <Skills />
+      <FeaturedProjects repos={repos.slice(0, 6)} />
+      <Journey />
+      <Contact />
+    </>
   );
 }
