@@ -1,53 +1,85 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import Logo from './Logo';
-import Nav from './Nav';
-import MobileNav from './MobileNav';
-import ThemeToggle from './ThemeToggle';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import ThemeToggle from './ThemeToggle';
 
-const Header = () => {
-    const [header, setHeader] = useState(false);
-    const pathname = usePathname(); 
+const links = [
+  { href: '/#about', label: 'About' },
+  { href: '/#skills', label: 'Skills' },
+  { href: '/projects', label: 'Quests' },
+  { href: '/#journey', label: 'Journey' },
+  { href: '/#contact', label: 'Contact' },
+];
 
-    useEffect(() => {
-        const handleScroll = () => {
-            window.scrollY > 50 ? setHeader(true) : setHeader(false);
-        };
+export default function Header() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
 
-        window.addEventListener('scroll', handleScroll);
+  // Close the mobile menu on navigation and on Escape.
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
-        // Remove event listener on cleanup
-        return () => {
-            window.removeEventListener('scroll', handleScroll);
-        };
-    }, []);
+  return (
+    <header className="sticky top-0 z-50 border-b-4 border-line bg-box/95 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+        <Link href="/" className="pixel-title text-xs sm:text-sm" aria-label="Home">
+          <span className="text-accent">DENNIS</span>.DEV
+        </Link>
 
-    return (
-        <header
-            className={`${header ? 'py-4 bg-white shadow-lg dark:bg-accent' : 'py-6 dark:bg-transparent'} 
-                sticky top-0 z-30 transition-all 
-                ${pathname === '/' ? 'bg-[#fef9f5]' : ''}`}
+        <nav aria-label="Main" className="hidden md:block">
+          <ul className="flex items-center gap-6 font-pixel text-[0.65rem] uppercase">
+            {links.map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  className="menu-item hover:text-accent"
+                  aria-current={pathname === l.href ? 'page' : undefined}
+                >
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="pixel-btn md:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((o) => !o)}
+          >
+            {open ? 'Close' : 'Menu'}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile: in-game style start menu */}
+      {open && (
+        <nav
+          id="mobile-menu"
+          aria-label="Mobile"
+          className="pixel-box absolute right-3 top-full mt-2 w-56 p-5 md:hidden"
         >
-            <div className="container mx-auto">
-                <div className="flex justify-between items-center">
-                    <Logo />
-                    <div className="flex items-center gap-x-6">
-                        <Nav
-                            containerStyles="hidden xl:flex gap-x-8 items-center"
-                            linkStyles="relative hover:text-primary transition-all"
-                            underlineStyles="absolute left-0 top-full h-[2px] bg-primary w-full"
-                        />
-                        <ThemeToggle />
-                        <div className="xl:hidden">
-                            <MobileNav />
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </header>
-    );
-};
-
-export default Header;
+          <ul className="flex flex-col gap-4 font-pixel text-xs uppercase">
+            {[{ href: '/', label: 'Home' }, ...links].map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="menu-item block" onClick={() => setOpen(false)}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </header>
+  );
+}

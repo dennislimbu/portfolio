@@ -1,34 +1,41 @@
 'use client';
 
-import { Button } from "./ui/button";
-import { MoonIcon, SunIcon } from "@radix-ui/react-icons";
-import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useTheme } from 'next-themes';
+import { useEffect, useState } from 'react';
 
-const ThemeToggle = () => {
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+// 8×8 pixel icons drawn as SVG rects so they stay crisp at any size.
+const SUN = ['..X..X..', '...XX...', 'X.XXXX.X', '.XXXXXX.', '.XXXXXX.', 'X.XXXX.X', '...XX...', '..X..X..'];
+const MOON = ['...XXX..', '..XX....', '.XX.....', '.XX.....', '.XX.....', '.XXX...X', '..XXXXX.', '...XXX..'];
 
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null; 
-
+function PixelIcon({ rows, color }) {
   return (
-    <div>
-      <button
-        variant='outline'
-        size='icon'
-        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-        className="flex items-center justify-center rounded-full p-2 transition-colors duration-300 ease-in-out hover:bg-gray-200 dark:hover:bg-gray-700"
-      >
-        <SunIcon className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:rotate-90 dark:scale-0" />
-        <MoonIcon className="h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-      </button>
-    </div>
+    <svg viewBox="0 0 8 8" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true">
+      {rows.flatMap((row, y) =>
+        [...row].map((c, x) => (c === 'X' ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={color} /> : null)),
+      )}
+    </svg>
   );
-};
+}
 
-export default ThemeToggle;
+export default function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  const night = mounted && resolvedTheme === 'dark';
+  return (
+    <button
+      type="button"
+      className="pixel-btn"
+      onClick={() => setTheme(night ? 'light' : 'dark')}
+      aria-label={night ? 'Switch to day mode' : 'Switch to night mode'}
+      title={night ? 'Switch to day mode' : 'Switch to night mode'}
+    >
+      {/* Render a stable placeholder until mounted to avoid a hydration flash */}
+      <span className="inline-flex w-4" style={{ visibility: mounted ? 'visible' : 'hidden' }}>
+        {night ? <PixelIcon rows={MOON} color="#f8c050" /> : <PixelIcon rows={SUN} color="#e8a820" />}
+      </span>
+      <span className="hidden sm:inline">{night ? 'Night' : 'Day'}</span>
+    </button>
+  );
+}
