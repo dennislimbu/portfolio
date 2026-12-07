@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Scenery from './Scenery';
 import DialogBox from './DialogBox';
 import ProjectCard from './ProjectCard';
+import SideQuestsBoard from './SideQuests';
 import { GitHubIcon, LinkedInIcon, MailIcon } from './Icons';
 import { profile, intro, stats, skills, journey } from '@/lib/data';
 import { LANG_COLORS } from '@/lib/github';
@@ -274,6 +275,16 @@ export function FeaturedProjects({ repos }) {
           ▶ See all quests
         </Link>
       </div>
+    </Section>
+  );
+}
+
+/* ── Side quests (pixel animations) ──────────────────────── */
+export function SideQuests() {
+  return (
+    <Section id="side-quests" title="Side" accent="Quests">
+      <p className="-mt-4 mb-8 max-w-2xl text-muted">When I&apos;m not coding, you&apos;ll find me doing one of these.</p>
+      <SideQuestsBoard />
     </Section>
   );
 }

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "sprites": "node scripts/build-sprites.mjs"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.1",

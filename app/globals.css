@@ -251,7 +251,21 @@ img.pixelated {
   }
 }
 
-/* CRT mode (unlocked by the secret code) */
+/* Sprite sheet player: frames side by side, stepped with CSS */
+  .sprite {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 48 / 32;
+  }
+  .sprite > img {
+    width: calc(var(--frames) * 100%);
+    max-width: none;
+    height: 100%;
+    image-rendering: pixelated;
+    animation: sprite calc(var(--frames) * var(--ms)) steps(var(--frames)) infinite;
+  }
+
+  /* CRT mode (unlocked by the secret code) */
 .crt body::after {
   content: '';
   position: fixed;
@@ -294,6 +308,11 @@ img.pixelated {
 }
 
 /* ── Keyframes ────────────────────────────────────────────── */
+@keyframes sprite {
+  to {
+    transform: translateX(-100%);
+  }
+}
 @keyframes blink {
   50% {
     opacity: 0;

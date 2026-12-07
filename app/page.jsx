@@ -1,4 +1,4 @@
-import { Hero, About, Skills, Journey, FeaturedProjects, Contact } from '@/components/sections';
+import { Hero, About, Skills, Journey, FeaturedProjects, SideQuests, Contact } from '@/components/sections';
 import { getGitHubUser, getRepos, languageTotals } from '@/lib/github';
 
 // Re-generate the page at most once an hour with fresh GitHub data.
@@ -14,6 +14,7 @@ export default async function Home() {
       <Skills />
       <FeaturedProjects repos={repos.slice(0, 6)} />
       <Journey />
+      <SideQuests />
       <Contact />
     </>
   );
