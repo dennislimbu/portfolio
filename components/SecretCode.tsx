@@ -6,12 +6,12 @@ const CODE = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'Arro
 
 // Enter the classic cheat code to toggle a CRT scanline filter.
 export default function SecretCode() {
-  const [toast, setToast] = useState(null);
+  const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
     if (localStorage.getItem('crt') === '1') document.documentElement.classList.add('crt');
     let pos = 0;
-    const onKey = (e) => {
+    const onKey = (e: KeyboardEvent) => {
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       pos = key === CODE[pos] ? pos + 1 : key === CODE[0] ? 1 : 0;
       if (pos === CODE.length) {

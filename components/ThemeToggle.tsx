@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 const SUN = ['..X..X..', '...XX...', 'X.XXXX.X', '.XXXXXX.', '.XXXXXX.', 'X.XXXX.X', '...XX...', '..X..X..'];
 const MOON = ['...XXX..', '..XX....', '.XX.....', '.XX.....', '.XX.....', '.XXX...X', '..XXXXX.', '...XXX..'];
 
-function PixelIcon({ rows, color }) {
+function PixelIcon({ rows, color }: { rows: string[]; color: string }) {
   return (
     <svg viewBox="0 0 8 8" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true">
       {rows.flatMap((row, y) =>

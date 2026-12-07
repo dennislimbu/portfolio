@@ -5,11 +5,16 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import ThemeToggle from './ThemeToggle';
 
-const links = [
+interface NavLink {
+  href: string;
+  label: string;
+}
+
+const links: NavLink[] = [
   { href: '/#about', label: 'About' },
   { href: '/#skills', label: 'Skills' },
+  { href: '/#work', label: 'Work' },
   { href: '/projects', label: 'Quests' },
-  { href: '/#journey', label: 'Journey' },
   { href: '/#contact', label: 'Contact' },
 ];
 
@@ -20,7 +25,7 @@ export default function Header() {
   // Close the mobile menu on navigation and on Escape.
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
