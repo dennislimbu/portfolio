@@ -2,16 +2,19 @@
 
 import { useMemo, useState } from 'react';
 import ProjectCard from './ProjectCard';
+import type { LanguageCount, Repo } from '@/lib/github';
 
-const SORTS = {
-  recent: { label: 'Recent', fn: (a, b) => new Date(b.pushedAt) - new Date(a.pushedAt) },
+type SortKey = 'recent' | 'stars' | 'name';
+
+const SORTS: Record<SortKey, { label: string; fn: (a: Repo, b: Repo) => number }> = {
+  recent: { label: 'Recent', fn: (a, b) => Date.parse(b.pushedAt) - Date.parse(a.pushedAt) },
   stars: { label: 'Stars', fn: (a, b) => b.stars - a.stars },
   name: { label: 'A–Z', fn: (a, b) => a.name.localeCompare(b.name) },
 };
 
-export default function QuestBoard({ repos, languages }) {
+export default function QuestBoard({ repos, languages }: { repos: Repo[]; languages: LanguageCount[] }) {
   const [lang, setLang] = useState('All');
-  const [sort, setSort] = useState('recent');
+  const [sort, setSort] = useState<SortKey>('recent');
   const [q, setQ] = useState('');
 
   const list = useMemo(() => {
@@ -53,12 +56,12 @@ export default function QuestBoard({ repos, languages }) {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="name, topic…"
-              className="min-w-0 flex-1 border-4 border-line bg-bg px-3 py-1 text-xl outline-none focus:border-accent"
+              className="min-w-0 flex-1 border-4 border-line bg-box px-3 py-1 text-xl outline-none focus:border-accent"
             />
           </label>
           <div className="flex items-center gap-2" role="group" aria-label="Sort">
             <span className="font-pixel text-[0.6rem] text-muted">SORT</span>
-            {Object.entries(SORTS).map(([k, s]) => (
+            {(Object.entries(SORTS) as [SortKey, (typeof SORTS)[SortKey]][]).map(([k, s]) => (
               <button
                 key={k}
                 type="button"
@@ -73,7 +76,7 @@ export default function QuestBoard({ repos, languages }) {
         </div>
       </div>
 
-      <p className="mb-6 font-pixel text-[0.6rem] text-muted" aria-live="polite">
+      <p className="bubble mb-6 font-pixel text-[0.6rem]" aria-live="polite">
         {list.length} QUEST{list.length === 1 ? '' : 'S'} FOUND
       </p>
 

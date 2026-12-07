@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "sprites": "node scripts/build-sprites.mjs"
+    "sprites": "tsx scripts/build-sprites.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.1",
@@ -19,7 +20,12 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "postcss": "^8.5.3",
-    "tailwindcss": "^4.1.4"
+    "tailwindcss": "^4.1.4",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
   }
 }

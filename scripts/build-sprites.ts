@@ -1,6 +1,6 @@
 // Generates the pixel-art sprite sheets in public/sprites/*.svg
 //
-//   node scripts/build-sprites.mjs
+//   npm run sprites
 //
 // Each sheet is N frames laid out left-to-right, every frame W×H pixels.
 // The site animates them with CSS steps(), so no JavaScript runs per frame.
@@ -14,7 +14,7 @@ const H = 32;
 const GROUND = 26;
 
 // ── Palette ────────────────────────────────────────────────────────────
-const C = {
+const C: Record<string, string> = {
   K: '#1c1a24', // hair / outline
   S: '#f2b880', // skin
   s: '#d08a58', // skin shade
@@ -61,17 +61,24 @@ const C = {
 
 // ── Tiny canvas ────────────────────────────────────────────────────────
 class Canvas {
-  constructor() {
-    this.px = Array.from({ length: H }, () => Array(W).fill(null));
+  px: (string | null)[][];
+  constructor(
+    public w = W,
+    public h = H,
+  ) {
+    this.px = Array.from({ length: h }, () => Array<string | null>(w).fill(null));
   }
-  dot(x, y, c) {
-    if (x >= 0 && y >= 0 && x < W && y < H && c) this.px[y][x] = C[c] || c;
+  dot(x: number, y: number, c: string | null | undefined) {
+    if (x >= 0 && y >= 0 && x < this.w && y < this.h && c) this.px[y][x] = C[c] || c;
   }
-  rect(x, y, w, h, c) {
+  get(x: number, y: number): string | null {
+    return x >= 0 && y >= 0 && x < this.w && y < this.h ? this.px[y][x] : null;
+  }
+  rect(x: number, y: number, w: number, h: number, c: string) {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.dot(x + i, y + j, c);
   }
   // Draw a grid of characters; '.' = transparent.
-  grid(x, y, rows, flip = false) {
+  grid(x: number, y: number, rows: string[], flip = false) {
     rows.forEach((row, j) =>
       [...row].forEach((ch, i) => {
         if (ch !== '.') this.dot(flip ? x + row.length - 1 - i : x + i, y + j, ch);
@@ -81,14 +88,14 @@ class Canvas {
 }
 
 // ── Dennis ─────────────────────────────────────────────────────────────
-const HEAD = {
+const HEAD: Record<string, string[]> = {
   normal: ['..K.K.K.', '.KKKKKKK', 'KKKKKKKK', 'KKKSSKSK', 'KSSESSE.', '.SSSSSS.', '..SSsS..', '...SS...'],
   blink: ['..K.K.K.', '.KKKKKKK', 'KKKKKKKK', 'KKKSSKSK', 'KSSsSSs.', '.SSSSSS.', '..SSsS..', '...SS...'],
   happy: ['..K.K.K.', '.KKKKKKK', 'KKKKKKKK', 'KKKSSKSK', 'KSSESSE.', '.SSSSSS.', '..SKKS..', '...SS...'],
   sip: ['..K.K.K.', '.KKKKKKK', 'KKKKKKKK', 'KKKSSKSK', 'KSSsSSs.', '.SSSSSS.', '..SSSS..', '...SS...'],
 };
 
-const BODY = {
+const BODY: Record<string, string[]> = {
   stand: ['.NNNNNN.', 'NNNNNNNN', 'NnNNNNnN', 'SnNNNNnS', '.PPPPPP.', '.PP..PP.', '.PP..PP.', '.BB..BBB'],
   runA: ['.NNNNNN..', 'NNNNNNNNS', 'SNNNNNNN.', '.NNNNNN..', '.PPPPPP..', 'PPP...PP.', 'BP.....PB', 'B........'],
   runB: ['.NNNNNN.', '.NNNNNNN', '.NNNNNNS', '.NNNNNN.', '.PPPPPP.', '..PPPP..', '..PP.PP.', '..BB.BBB'],
@@ -104,17 +111,17 @@ const BODY = {
 };
 
 // x,y = top-left of the 8×16 character box. Sitting bodies are 6 rows tall.
-function dennis(c, x, y, head = 'normal', body = 'stand') {
+function dennis(c: Canvas, x: number, y: number, head = 'normal', body = 'stand') {
   c.grid(x, y, HEAD[head]);
   c.grid(x, y + 8, BODY[body]);
 }
 
 // ── Scenery helpers ────────────────────────────────────────────────────
-function daySky(c) {
+function daySky(c: Canvas) {
   c.rect(0, 0, W, 10, 'sky1');
   c.rect(0, 10, W, GROUND - 10, 'sky2');
 }
-function nightSky(c, f = 0) {
+function nightSky(c: Canvas, f = 0) {
   c.rect(0, 0, W, 12, 'night1');
   c.rect(0, 12, W, GROUND - 12, 'night2');
   const stars = [[3, 3], [11, 7], [19, 2], [27, 9], [33, 4], [44, 8], [7, 14], [39, 15], [23, 16]];
@@ -124,13 +131,13 @@ function nightSky(c, f = 0) {
   c.rect(39, 6, 3, 1, 'moon');
   c.dot(39, 4, '#e0cc80');
 }
-function cloud(c, x, y) {
+function cloud(c: Canvas, x: number, y: number) {
   c.rect(x + 2, y, 4, 1, 'W');
   c.rect(x + 1, y + 1, 7, 1, 'W');
   c.rect(x, y + 2, 10, 1, 'W');
   c.rect(x, y + 3, 10, 1, 'w');
 }
-function grass(c, night = false, offset = 0) {
+function grass(c: Canvas, night = false, offset = 0) {
   const g1 = night ? '#24563a' : 'grass';
   const g2 = night ? '#1d4830' : 'grass2';
   const gd = night ? '#133222' : 'grassD';
@@ -141,7 +148,7 @@ function grass(c, night = false, offset = 0) {
   }
   c.rect(0, H - 1, W, 1, gd);
 }
-function fire(c, x, y, f) {
+function fire(c: Canvas, x: number, y: number, f: number) {
   // logs
   c.rect(x - 1, y + 4, 9, 2, 'log');
   c.dot(x - 1, y + 5, 'woodD');
@@ -155,7 +162,7 @@ function fire(c, x, y, f) {
     [...row].forEach((ch, i) => ch !== '.' && c.dot(x + i, y - 1 + j, { 1: 'fire3', 2: 'fire2', 3: 'fire1' }[ch])),
   );
 }
-function steam(c, x, y, f) {
+function steam(c: Canvas, x: number, y: number, f: number) {
   const pts = [
     [[0, 0], [1, -1], [0, -2]],
     [[1, 0], [0, -1], [1, -2]],
@@ -165,7 +172,7 @@ function steam(c, x, y, f) {
 }
 
 // ── Scenes ─────────────────────────────────────────────────────────────
-const scenes = {
+const scenes: Record<string, Canvas[]> = {
   coding: [0, 1, 2, 3].map((f) => {
     const c = new Canvas();
     daySky(c);
@@ -399,20 +406,21 @@ const scenes = {
 };
 
 // ── SVG output: one <path> per colour, horizontal runs merged ─────────
-function toSvg(frames) {
-  const byColor = {};
+function toSvg(frames: Canvas[]): string {
+  const { w, h } = frames[0];
+  const byColor: Record<string, string[]> = {};
   frames.forEach((c, fi) => {
-    for (let y = 0; y < H; y++) {
+    for (let y = 0; y < h; y++) {
       let x = 0;
-      while (x < W) {
+      while (x < w) {
         const col = c.px[y][x];
         if (!col) {
           x++;
           continue;
         }
         let run = 1;
-        while (x + run < W && c.px[y][x + run] === col) run++;
-        (byColor[col] ||= []).push(`M${fi * W + x} ${y}h${run}v1h-${run}z`);
+        while (x + run < w && c.px[y][x + run] === col) run++;
+        (byColor[col] ||= []).push(`M${fi * w + x} ${y}h${run}v1h-${run}z`);
         x += run;
       }
     }
@@ -420,12 +428,206 @@ function toSvg(frames) {
   const paths = Object.entries(byColor)
     .map(([col, d]) => `<path fill="${col}" d="${d.join('')}"/>`)
     .join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W * frames.length} ${H}" width="${W * frames.length}" height="${H}" shape-rendering="crispEdges">${paths}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w * frames.length} ${h}" width="${w * frames.length}" height="${h}" shape-rendering="crispEdges">${paths}</svg>`;
 }
 
-mkdirSync('public/sprites', { recursive: true });
-for (const [name, frames] of Object.entries(scenes)) {
+function write(dir: string, name: string, frames: Canvas[]) {
+  mkdirSync(`public/${dir}`, { recursive: true });
   const svg = toSvg(frames);
-  writeFileSync(`public/sprites/${name}.svg`, svg);
-  console.log(`${name}.svg  ${frames.length} frames  ${(svg.length / 1024).toFixed(1)} KB`);
+  writeFileSync(`public/${dir}/${name}.svg`, svg);
+  console.log(`${dir}/${name}.svg  ${frames.length} frame(s)  ${(svg.length / 1024).toFixed(1)} KB`);
 }
+
+for (const [name, frames] of Object.entries(scenes)) write('sprites', name, frames);
+
+// ═════════════════════════════════════════════════════════════════════
+//  OVERWORLD: top-down tiles + walking sprite (day & night palettes)
+// ═════════════════════════════════════════════════════════════════════
+
+interface WorldPalette {
+  grass: string;
+  dotLight: string;
+  dotDark: string;
+  sand: string;
+  sandDot: string;
+  leafDark: string;
+  leaf: string;
+  leafLight: string;
+  leafHi: string;
+  trunk: string;
+  shadow: string;
+  outline: string;
+}
+
+const DAY: WorldPalette = {
+  grass: '#74cca4',
+  dotLight: '#a4e6c6',
+  dotDark: '#5cb48e',
+  sand: '#bfe8d2',
+  sandDot: '#d8f4e4',
+  leafDark: '#2c7a48',
+  leaf: '#4ea860',
+  leafLight: '#78c870',
+  leafHi: '#a8e088',
+  trunk: '#7a5232',
+  shadow: '#4f9c7c',
+  outline: '#1f4a34',
+};
+
+const NIGHT: WorldPalette = {
+  grass: '#2c5c62',
+  dotLight: '#3e7678',
+  dotDark: '#224a52',
+  sand: '#3e6e74',
+  sandDot: '#4c8084',
+  leafDark: '#123a30',
+  leaf: '#1f5442',
+  leafLight: '#2f6c50',
+  leafHi: '#438660',
+  trunk: '#3e2a20',
+  shadow: '#1e464e',
+  outline: '#0a1e1c',
+};
+
+// Cheap deterministic hash so tiles look random but rebuild identically.
+const rnd = (x: number, y: number, seed = 1) => {
+  const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
+  return n - Math.floor(n);
+};
+
+function grassTile(p: WorldPalette, size = 16): Canvas {
+  const c = new Canvas(size, size);
+  c.rect(0, 0, size, size, p.grass);
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const r = rnd(x, y);
+      if (r < 0.07) c.dot(x, y, p.dotLight);
+      else if (r > 0.95) c.dot(x, y, p.dotDark);
+    }
+  return c;
+}
+
+function sandTile(p: WorldPalette): Canvas {
+  const c = new Canvas(16, 16);
+  c.rect(0, 0, 16, 16, p.sand);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (rnd(x, y, 3) < 0.08) c.dot(x, y, p.sandDot);
+  return c;
+}
+
+function tallGrassTile(p: WorldPalette): Canvas {
+  const c = grassTile(p);
+  // two staggered leafy tufts per tile
+  const tuft = [
+    '.X....X.',
+    'XLX..XLX',
+    'XHLXXLHX',
+    'XLLHLLLX',
+    'DLLLLHLD',
+    'XDLLLLDX',
+    '.XDDDDX.',
+    '..XXXX..',
+  ];
+  const draw = (ox: number, oy: number) =>
+    tuft.forEach((row, j) =>
+      [...row].forEach((ch, i) => {
+        const col = { X: p.outline, L: p.leafLight, H: p.leafHi, D: p.leaf }[ch];
+        if (col) c.dot((ox + i) % 16, (oy + j) % 16, col);
+      }),
+    );
+  draw(0, 0);
+  draw(8, 0);
+  draw(4, 8);
+  draw(12, 8);
+  return c;
+}
+
+function treeTile(p: WorldPalette): Canvas {
+  const S = 32;
+  const c = grassTile(p, S);
+  const cx = 15.5;
+  const cy = 13;
+  // shadow on the grass
+  for (let y = 22; y < 31; y++)
+    for (let x = 4; x < 28; x++) if (((x - cx) / 12) ** 2 + ((y - 26.5) / 4) ** 2 < 1) c.dot(x, y, p.shadow);
+  // trunk
+  c.rect(13, 22, 6, 6, p.trunk);
+  c.rect(13, 27, 6, 1, p.outline);
+  c.rect(12, 22, 1, 6, p.outline);
+  c.rect(19, 22, 1, 6, p.outline);
+  // scalloped canopy
+  const inside = (x: number, y: number) => {
+    const a = Math.atan2(y - cy, x - cx);
+    const r = 1 + 0.07 * Math.sin(a * 9);
+    return ((x - cx) / 14) ** 2 + ((y - cy) / 12.5) ** 2 < r * r;
+  };
+  for (let y = 0; y < 27; y++)
+    for (let x = 0; x < S; x++) {
+      if (!inside(x, y)) continue;
+      const shade = (x - cx) * 0.35 + (y - cy) * 0.8; // light from top-left
+      const r = rnd(x, y, 7);
+      let col = p.leaf;
+      if (shade > 6 + r * 3) col = p.leafDark;
+      else if (shade < -5 + r * 3) col = p.leafLight;
+      // leaf clusters: little highlight arcs
+      if ((x * 3 + y * 5) % 11 === 0 && shade < 4) col = p.leafHi;
+      if ((x * 7 + y * 3) % 13 === 0 && shade > -2) col = p.leafDark;
+      c.dot(x, y, col);
+    }
+  // outline the canopy
+  for (let y = 0; y < 27; y++)
+    for (let x = 0; x < S; x++)
+      if (!inside(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => inside(x + dx, y + dy)) && y < 23)
+        c.dot(x, y, p.outline);
+  return c;
+}
+
+// Adds a 1px dark outline around every opaque pixel (GBA sprite look).
+function outline(src: Canvas, col: string): Canvas {
+  const c = new Canvas(src.w, src.h);
+  c.px = src.px.map((r) => r.slice());
+  for (let y = 0; y < src.h; y++)
+    for (let x = 0; x < src.w; x++)
+      if (!src.get(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => src.get(x + dx, y + dy)))
+        c.dot(x, y, col);
+  return c;
+}
+
+// Top-down Dennis walking right (flip with CSS for left). 16×20 frames.
+const WALK_HEAD = [
+  '....K.KK.K......',
+  '...KKKKKKKK.....',
+  '..KKKKKKKKKK....',
+  '..KKKKKKKKSK....',
+  '..KKKKKKSSES....',
+  '..KKKKSSSSSS....',
+  '...KKSSSSSs.....',
+  '....SSSSSS......',
+];
+const WALK_BODY: string[][] = [
+  // contact
+  ['....NNNNN.......', '...NNNNNNN......', '...NNNNNSN......', '...nNNNNSS......', '....PPPPP.......', '...PP...PP......', '..BB.....BB.....', '................'],
+  // passing
+  ['....NNNNN.......', '...NNNNNNN......', '...NNSNNNN......', '...nSSNNnN......', '....PPPPP.......', '.....PPP........', '.....BBB........', '................'],
+  // contact (other leg)
+  ['....NNNNN.......', '...NNNNNNN......', '...NNNNSNN......', '...nNNNSSN......', '....PPPPP.......', '...PP...PP......', '...BB....BB.....', '................'],
+  // passing
+  ['....NNNNN.......', '...NNNNNNN......', '...NNNNNNS......', '...nNNNNnSS.....', '....PPPPP.......', '.....PPP........', '....BBB.........', '................'],
+];
+
+function walker(): Canvas[] {
+  return WALK_BODY.map((body, f) => {
+    const c = new Canvas(16, 20);
+    const bob = f % 2 === 1 ? -1 : 0;
+    c.grid(0, 2 + bob, WALK_HEAD);
+    c.grid(0, 10 + bob, body);
+    return outline(c, '#181820');
+  });
+}
+
+for (const [suffix, p] of [['day', DAY], ['night', NIGHT]] as const) {
+  write('tiles', `grass-${suffix}`, [grassTile(p)]);
+  write('tiles', `sand-${suffix}`, [sandTile(p)]);
+  write('tiles', `tallgrass-${suffix}`, [tallGrassTile(p)]);
+  write('tiles', `tree-${suffix}`, [treeTile(p)]);
+}
+write('sprites', 'walk', walker());

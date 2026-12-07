@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { activities } from '@/lib/data';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { activities, type Activity } from '@/lib/data';
 
-export function Sprite({ id, frames, ms, alt, priority = false }) {
+export function Sprite({ id, frames, ms, alt, priority = false }: Activity & { alt: string; priority?: boolean }) {
   return (
-    <div className="sprite w-full" style={{ '--frames': frames, '--ms': `${ms}ms` }}>
+    <div className="sprite w-full" style={{ '--frames': frames, '--ms': `${ms}ms` } as CSSProperties}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`/sprites/${id}.svg`} alt={alt} loading={priority ? 'eager' : 'lazy'} decoding="async" />
     </div>
@@ -16,25 +16,25 @@ export function Sprite({ id, frames, ms, alt, priority = false }) {
 export default function SideQuests() {
   const [i, setI] = useState(0);
   const [auto, setAuto] = useState(true);
-  const stageRef = useRef(null);
+  const stageRef = useRef<HTMLElement>(null);
   const a = activities[i];
 
   useEffect(() => {
     if (!auto) return;
     // Only auto-cycle while the scene is on screen.
-    let id;
+    let id: ReturnType<typeof setInterval> | undefined;
     const io = new IntersectionObserver(([e]) => {
       clearInterval(id);
       if (e.isIntersecting) id = setInterval(() => setI((n) => (n + 1) % activities.length), 5000);
     });
-    io.observe(stageRef.current);
+    if (stageRef.current) io.observe(stageRef.current);
     return () => {
       io.disconnect();
       clearInterval(id);
     };
   }, [auto]);
 
-  const pick = (n) => {
+  const pick = (n: number) => {
     setAuto(false);
     setI(n);
   };

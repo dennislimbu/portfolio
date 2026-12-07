@@ -2,6 +2,8 @@ import '@fontsource/press-start-2p/400.css';
 import '@fontsource/vt323/400.css';
 import './globals.css';
 
+import type { Metadata, Viewport } from 'next';
+import type { ReactNode } from 'react';
 import { ThemeProvider } from 'next-themes';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -10,7 +12,7 @@ import { profile } from '@/lib/data';
 
 const title = `${profile.name} — ${profile.role}`;
 
-export const metadata = {
+export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
   title: { default: title, template: `%s · ${profile.name}` },
   description: profile.summary,
@@ -21,6 +23,7 @@ export const metadata = {
     'Django',
     'PostgreSQL',
     'JavaScript',
+    'TypeScript',
     'React',
     'Portfolio',
   ],
@@ -36,10 +39,10 @@ export const metadata = {
   twitter: { card: 'summary_large_image', title, description: profile.summary },
 };
 
-export const viewport = {
+export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#6cc0f0' },
-    { media: '(prefers-color-scheme: dark)', color: '#070b1c' },
+    { media: '(prefers-color-scheme: light)', color: '#74cca4' },
+    { media: '(prefers-color-scheme: dark)', color: '#2c5c62' },
   ],
 };
 
@@ -51,10 +54,10 @@ const personJsonLd = {
   jobTitle: profile.role,
   url: profile.siteUrl,
   sameAs: [profile.linkedin, profile.github],
-  knowsAbout: ['HTML5', 'CSS3', 'JavaScript', 'React', 'Python', 'Django', 'PostgreSQL', 'Accessibility'],
+  knowsAbout: ['HTML5', 'CSS3', 'JavaScript', 'TypeScript', 'React', 'Python', 'Django', 'PostgreSQL', 'Accessibility'],
 };
 
-export default function RootLayout({ children }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
@@ -72,6 +75,7 @@ export default function RootLayout({ children }) {
           <div className="exp-bar" aria-hidden="true" />
           <Header />
           <main id="main">{children}</main>
+          <div className="treeline" aria-hidden="true" />
           <Footer />
           <SecretCode />
         </ThemeProvider>

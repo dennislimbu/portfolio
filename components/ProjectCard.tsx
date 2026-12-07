@@ -1,13 +1,13 @@
-import { LANG_COLORS } from '@/lib/github';
+import { LANG_COLORS, type Repo } from '@/lib/github';
 import { GitHubIcon, StarIcon } from './Icons';
 
 const fmt = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric' });
 
-function prettyName(name) {
+function prettyName(name: string) {
   return name.replace(/[-_]+/g, ' ');
 }
 
-export default function ProjectCard({ repo }) {
+export default function ProjectCard({ repo }: { repo: Repo }) {
   return (
     <article className="pixel-box group flex flex-col p-5 transition-transform duration-150 hover:-translate-y-1">
       <div className="flex items-start justify-between gap-3">
@@ -36,7 +36,7 @@ export default function ProjectCard({ repo }) {
           <span className="flex items-center gap-2">
             <span
               className="inline-block size-3 border-2 border-line"
-              style={{ background: LANG_COLORS[repo.language] || '#9aa3b8' }}
+              style={{ background: LANG_COLORS[repo.language] ?? '#9aa3b8' }}
               aria-hidden="true"
             />
             {repo.language}
